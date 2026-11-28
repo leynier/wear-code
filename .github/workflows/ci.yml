@@ -29,7 +29,7 @@ jobs:
         run: ./gradlew :app:lintDebug
       - name: Build
         run: ./gradlew :app:assembleDebug :mobile:assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports
