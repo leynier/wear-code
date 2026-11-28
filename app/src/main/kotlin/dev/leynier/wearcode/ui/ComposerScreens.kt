@@ -41,7 +41,11 @@ import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import dev.leynier.wearcode.R
+import dev.leynier.wearcode.core.auth.Voice
 import dev.leynier.wearcode.core.auth.VoiceDestination
+import dev.leynier.wearcode.core.auth.VoiceMode
+import dev.leynier.wearcode.core.auth.VoiceRequest
+import dev.leynier.wearcode.core.domain.VoiceWords
 import dev.leynier.wearcode.core.client.EnvironmentClient
 import dev.leynier.wearcode.core.client.EnvironmentState
 import dev.leynier.wearcode.core.client.NotConnectedException
@@ -112,10 +116,7 @@ fun ComposerChip(nav: NavHostController, environmentId: String, key: String) {
 fun ModelSettingsScreen(nav: NavHostController, environmentId: String, key: String) {
     val env = environmentState(environmentId)
     val draft = Composer.drafts[key]
-    if (env == null || draft == null) {
-        ScreenList { item { CircularProgressIndicator() } }
-        return
-    }
+    if (env == null || draft == null) return LoadingScreen(stringResource(R.string.loading_models))
     val providers = remember(env.settings.catalog, draft.projectId) { providersFor(env, draft) }
     val resolved = ModelCatalog.resolve(draft.choice, providers)
     val provider = resolved?.first?.takeIf { it.instanceId == draft.choice?.instanceId }
@@ -175,10 +176,7 @@ fun ModelSettingsScreen(nav: NavHostController, environmentId: String, key: Stri
 fun ModelListScreen(nav: NavHostController, environmentId: String, key: String) {
     val env = environmentState(environmentId)
     val draft = Composer.drafts[key]
-    if (env == null || draft == null) {
-        ScreenList { item { CircularProgressIndicator() } }
-        return
-    }
+    if (env == null || draft == null) return LoadingScreen(stringResource(R.string.loading_models))
     val all = remember(env.settings.catalog, draft.projectId) { providersFor(env, draft) }
     val providers = if (draft.canSwitchProvider) all else all.filter { it.instanceId == (draft.base ?: draft.choice)?.instanceId }
     ScreenList {
@@ -215,10 +213,7 @@ fun OptionChoiceScreen(nav: NavHostController, environmentId: String, key: Strin
     val providers = remember(env?.settings?.catalog, draft?.projectId) { if (env != null && draft != null) providersFor(env, draft) else emptyList() }
     val model = choice?.let { c -> providers.firstOrNull { it.instanceId == c.instanceId }?.model(c.model) }
     val descriptor = model?.descriptors?.firstOrNull { it.id == optionId } as? OptionDescriptor.Select
-    if (draft == null || choice == null || descriptor == null) {
-        ScreenList { item { CircularProgressIndicator() } }
-        return
-    }
+    if (draft == null || choice == null || descriptor == null) return LoadingScreen(stringResource(R.string.loading_models))
     val value = ModelCatalog.value(choice, descriptor)?.content
     ScreenList {
         item { ListHeader { Text(descriptor.label) } }
@@ -257,18 +252,18 @@ suspend fun sendReply(client: EnvironmentClient, threadId: String, text: String)
     Composer.drafts.remove(threadId)
 }
 
-/** Where a recording goes: a reply to a thread, or the text of a new task. */
+/** Where a recording goes: a reply sent to a thread, or text handed back to a field ([VoiceFields]). */
 sealed interface VoiceTarget {
     data class Reply(val threadId: String) : VoiceTarget
-    data class Task(val projectId: String) : VoiceTarget
+    data class Field(val key: String) : VoiceTarget
 
     fun encode() = when (this) {
         is Reply -> "reply:$threadId"
-        is Task -> "task:$projectId"
+        is Field -> "field:$key"
     }
 
     companion object {
-        fun decode(value: String): VoiceTarget = if (value.startsWith("reply:")) Reply(value.removePrefix("reply:")) else Task(value.removePrefix("task:"))
+        fun decode(value: String): VoiceTarget = if (value.startsWith("reply:")) Reply(value.removePrefix("reply:")) else Field(value.removePrefix("field:"))
     }
 }
 
@@ -324,6 +319,15 @@ fun VoiceScreen(nav: NavHostController, environmentId: String, target: VoiceTarg
         }
     }
 
+    /** What this recording is for; a reply knows its own words, a field left its request behind. */
+    fun request(): VoiceRequest = when (target) {
+        is VoiceTarget.Field -> VoiceFields.requests[target.key] ?: VoiceRequest(VoiceMode.Reply)
+        is VoiceTarget.Reply -> {
+            val shell = context.repository.environments.value.firstOrNull { it.environmentId == environmentId }?.shell
+            VoiceRequest(VoiceMode.Reply, shell?.let { VoiceWords.of(it, it.threads[target.threadId]?.projectId) }.orEmpty())
+        }
+    }
+
     fun stopAndTranscribe() {
         val target0 = destination ?: return
         step = VoiceStep.Transcribing
@@ -332,23 +336,30 @@ fun VoiceScreen(nav: NavHostController, environmentId: String, target: VoiceTarg
             try {
                 val client = context.repository.client(environmentId) ?: throw NotConnectedException()
                 step = VoiceStep.Transcribing
-                val raw = client.transcribe(target0, pcm).trim()
+                val request = request()
+                val raw = client.transcribe(target0, pcm, request).trim()
                 if (raw.isEmpty()) {
                     step = VoiceStep.Failed(emptyText)
                     return@launch
                 }
                 step = VoiceStep.CleaningUp
-                step = VoiceStep.Review(client.cleanupTranscript(raw).trim())
+                step = VoiceStep.Review(Voice.finish(client.cleanupTranscript(raw, request), request.mode))
             } catch (e: Exception) {
                 step = VoiceStep.Failed(e.message ?: e::class.simpleName.orEmpty())
             }
         }
     }
 
+    when (step) {
+        VoiceStep.Checking -> return LoadingScreen(stringResource(R.string.loading_voice))
+        VoiceStep.Transcribing -> return LoadingScreen(stringResource(R.string.transcribing))
+        VoiceStep.CleaningUp -> return LoadingScreen(stringResource(R.string.cleaning_up))
+        else -> Unit
+    }
     ScreenList {
         item { ListHeader { Text(stringResource(R.string.record_audio)) } }
         when (val current = step) {
-            VoiceStep.Checking -> item { CircularProgressIndicator() }
+            VoiceStep.Checking, VoiceStep.Transcribing, VoiceStep.CleaningUp -> Unit
             VoiceStep.NoPermission -> {
                 item { Text(stringResource(R.string.mic_denied), textAlign = TextAlign.Center) }
                 item { FilledTonalButton(onClick = { attempt++ }, modifier = Modifier.fillMaxWidth(), label = { Centered(stringResource(R.string.retry)) }) }
@@ -365,14 +376,6 @@ fun VoiceScreen(nav: NavHostController, environmentId: String, target: VoiceTarg
                     )
                 }
             }
-            VoiceStep.Transcribing -> {
-                item { CircularProgressIndicator() }
-                item { Text(stringResource(R.string.transcribing), color = Muted) }
-            }
-            VoiceStep.CleaningUp -> {
-                item { CircularProgressIndicator() }
-                item { Text(stringResource(R.string.cleaning_up), color = Muted) }
-            }
             is VoiceStep.Review -> {
                 item { Text(current.text, textAlign = TextAlign.Start, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) }
                 feedbackItemPublic(feedback)
@@ -383,8 +386,8 @@ fun VoiceScreen(nav: NavHostController, environmentId: String, target: VoiceTarg
                                 is VoiceTarget.Reply -> runner.run(sent, after = { delay(800); nav.popBackStack(Routes.thread(environmentId, target.threadId), inclusive = false) }) {
                                     sendReply(it, target.threadId, current.text)
                                 }
-                                is VoiceTarget.Task -> {
-                                    NewTaskDraft.text = current.text
+                                is VoiceTarget.Field -> {
+                                    VoiceFields.results[target.key] = current.text
                                     nav.popBackStack()
                                 }
                             }

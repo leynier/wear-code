@@ -70,7 +70,6 @@
     <string name="decision_cancel">취소</string>
     <string name="already_resolved">이미 처리됨</string>
     <string name="question_title">질문 %1$d/%2$d</string>
-    <string name="answer_by_voice">음성 또는 키보드로 답변</string>
     <string name="next">다음</string>
     <string name="send">보내기</string>
     <string name="dismiss_question">질문 닫기</string>
@@ -219,4 +218,10 @@
     <string name="on_machine">%1$s에서</string>
     <string name="pair_more_machines">휴대폰의 Wear Code로 다른 기기를 워치와 페어링하면 그 기기에서 스레드를 실행할 수 있습니다.</string>
     <string name="open_in_browser">%1$s에서 열기</string>
+    <string name="loading_thread">스레드 불러오는 중…</string>
+    <string name="loading_threads">스레드 목록 불러오는 중…</string>
+    <string name="loading_models">모델 불러오는 중…</string>
+    <string name="loading_voice">음성 확인 중…</string>
+    <string name="loading_projects">프로젝트 불러오는 중…</string>
+    <string name="loading_subagents">하위 에이전트 불러오는 중…</string>
 </resources>

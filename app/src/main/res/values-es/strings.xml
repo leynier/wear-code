@@ -77,7 +77,6 @@
     <string name="already_resolved">Ya resuelta</string>
 
     <string name="question_title">Pregunta %1$d de %2$d</string>
-    <string name="answer_by_voice">Responder por voz o teclado</string>
     <string name="next">Siguiente</string>
     <string name="send">Enviar</string>
     <string name="dismiss_question">Descartar pregunta</string>
@@ -233,4 +232,10 @@
     <string name="on_machine">en %1$s</string>
     <string name="pair_more_machines">Empareja más máquinas con el reloj (Wear Code en el teléfono) para correr hilos en ellas.</string>
     <string name="open_in_browser">Abrir en %1$s</string>
+    <string name="loading_thread">Cargando hilo…</string>
+    <string name="loading_threads">Cargando hilos…</string>
+    <string name="loading_models">Cargando modelos…</string>
+    <string name="loading_voice">Comprobando la voz…</string>
+    <string name="loading_projects">Cargando proyectos…</string>
+    <string name="loading_subagents">Cargando subagentes…</string>
 </resources>

@@ -84,7 +84,6 @@
 
     <!-- Questions -->
     <string name="question_title">Question %1$d of %2$d</string>
-    <string name="answer_by_voice">Answer by voice or keyboard</string>
     <string name="next">Next</string>
     <string name="send">Send</string>
     <string name="dismiss_question">Dismiss question</string>
@@ -246,4 +245,10 @@
     <string name="on_machine">on %1$s</string>
     <string name="pair_more_machines">Pair more machines with the watch (Wear Code on the phone) to run threads on them.</string>
     <string name="open_in_browser">Open in %1$s</string>
+    <string name="loading_thread">Loading thread…</string>
+    <string name="loading_threads">Loading threads…</string>
+    <string name="loading_models">Loading models…</string>
+    <string name="loading_voice">Checking voice…</string>
+    <string name="loading_projects">Loading projects…</string>
+    <string name="loading_subagents">Loading subagents…</string>
 </resources>

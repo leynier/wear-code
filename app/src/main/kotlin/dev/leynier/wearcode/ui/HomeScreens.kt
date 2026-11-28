@@ -83,10 +83,7 @@ fun HomeScreen(nav: NavHostController) {
         }
     }
 
-    if (!ready) {
-        ScreenList { item { CircularProgressIndicator() } }
-        return
-    }
+    if (!ready) return LoadingScreen(stringResource(R.string.loading_threads))
     if (environments.isEmpty()) {
         ScreenList(edgeButton = { EdgeButton(onClick = { nav.navigate(Routes.add()) }) { Text(stringResource(R.string.add_server)) } }) {
             item { ListHeader { Text(stringResource(R.string.welcome_title)) } }

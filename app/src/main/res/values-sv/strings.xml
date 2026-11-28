@@ -70,7 +70,6 @@
     <string name="decision_cancel">Avbryt</string>
     <string name="already_resolved">Redan hanterad</string>
     <string name="question_title">Fråga %1$d av %2$d</string>
-    <string name="answer_by_voice">Svara med röst eller tangentbord</string>
     <string name="next">Nästa</string>
     <string name="send">Skicka</string>
     <string name="dismiss_question">Hoppa över fråga</string>
@@ -221,4 +220,10 @@
     <string name="on_machine">på %1$s</string>
     <string name="pair_more_machines">Parkoppla fler datorer med klockan (Wear Code på telefonen) för att köra trådar på dem.</string>
     <string name="open_in_browser">Öppna i %1$s</string>
+    <string name="loading_thread">Läser in tråd…</string>
+    <string name="loading_threads">Läser in trådar…</string>
+    <string name="loading_models">Läser in modeller…</string>
+    <string name="loading_voice">Kontrollerar röst…</string>
+    <string name="loading_projects">Läser in projekt…</string>
+    <string name="loading_subagents">Läser in underagenter…</string>
 </resources>

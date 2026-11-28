@@ -29,8 +29,8 @@ Wear Code connects the watch straight to your T3 Code server, using the same pub
 
 - **Thread list as shelves** you swipe through: Active, Working, Snoozed and Settled, with what needs you first.
 - **Read threads like a chat**: Markdown rendering, grouped tool calls, older history on demand, links you can open on the phone or in a watch browser.
-- **Unblock agents**: approve or decline requests, answer questions, reply, stop or continue a run, and choose whether a reply **steers**, **queues** or **restarts** a running turn.
-- **Voice**: record on the watch; your server transcribes (its local model or the cloud key it holds) and tidies the text before you send it.
+- **Unblock agents**: approve or decline requests, answer questions, reply, stop or continue a run, and choose whether a reply **steers**, **queues** or **restarts** a running turn. A request that needs a bigger screen opens on the phone in the same thread, still waiting for you.
+- **Voice in every text field**: replies, new threads, project search, renames and typed answers can be recorded; your server transcribes (its local model or the cloud key it holds), knows your project and branch names, and tidies the text for that field.
 - **Start threads**: pick the machine, project, provider, model, reasoning effort and access mode, then dictate or record the first message.
 - **Change model mid-thread**, including a provider handoff when the thread allows it.
 - **Triage** from a long press: pin, settle, snooze (presets or a date and time), rename, regenerate title, archive, delete.

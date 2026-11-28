@@ -59,6 +59,7 @@ data class ThreadRow(
     val latestRunId: String? = null,
     /** A title regeneration the server is running (`titleRegeneration`). */
     val titleRegenerating: Boolean = false,
+    val branch: String? = null,
 ) {
     /** The "Settled" shelf in T3 Code: settled by the user or auto-settled by the server. */
     val isSettled: Boolean get() = settledOverride == "settled"
@@ -112,6 +113,7 @@ data class ThreadRow(
                 hasActionableProposedPlan = json.bool("hasActionableProposedPlan") == true,
                 latestRunId = json.str("latestRunId"),
                 titleRegenerating = json.obj("titleRegeneration") != null,
+                branch = json.str("branch"),
             )
         }
     }

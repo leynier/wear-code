@@ -64,6 +64,11 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.Text
 import dev.leynier.wearcode.R
+import dev.leynier.wearcode.core.auth.VoiceMode
+import dev.leynier.wearcode.core.auth.VoiceRequest
+import dev.leynier.wearcode.core.domain.VoiceWords
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import dev.leynier.wearcode.core.client.ConnectionStatus
 import dev.leynier.wearcode.core.client.EnvironmentClient
 import dev.leynier.wearcode.core.client.EnvironmentState
@@ -163,10 +168,7 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
     var feedback by remember { mutableStateOf<Feedback?>(null) }
     val runner = remember(environmentId) { ActionRunner(context, scope, environmentId) { feedback = it } }
 
-    if (env == null || item == null) {
-        ScreenList { item { CircularProgressIndicator() } }
-        return
-    }
+    if (env == null || item == null) return LoadingScreen(stringResource(R.string.loading_thread))
 
     // One bounded snapshot feeds both the request cards and the conversation; it is re-read when
     // the shell row changes, at most every few seconds, instead of keeping a thread stream open.
@@ -276,6 +278,8 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
     LaunchedEffect(contentKey, timeline != null) {
         if (timeline == null && live) return@LaunchedEffect
         val pending = requests?.isNotEmpty() == true
+        // The list replaces the loading screen in this same frame: wait for its first layout.
+        snapshotFlow { state.layoutInfo.totalItemsCount }.first { it > 0 }
         if (pending && !anchoredToRequest && (!opened || stickToBottom)) {
             state.scrollToItem(itemsBeforeRequests())
             anchoredToRequest = true
@@ -287,6 +291,10 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
             opened = true
             stickToBottom = true
         }
+    }
+
+    if (timeline == null && loadError == null && live) {
+        return LoadingScreen(stringResource(if (requestIds.isNotEmpty()) R.string.loading_request else R.string.loading_thread))
     }
 
     ScreenScaffold(scrollState = state) { padding ->
@@ -333,7 +341,6 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
                     }
                 }
                 when {
-                    timeline == null && loadError == null && live -> item(key = "conv-load") { CircularProgressIndicator(Modifier.size(24.dp)) }
                     timeline.isNullOrEmpty() -> item.row.latestMessage?.takeIf { it.text.isNotBlank() }?.let { message ->
                         // Offline or before the snapshot: the shell's last message is all there is.
                         item(key = "conv-fallback") { AgentBubble(message.text, streaming = false) }
@@ -363,6 +370,8 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
                             runner = runner,
                             sentText = sent,
                             afterAnswer = { delay(1_200); nav.popBackStack() },
+                            nav = nav,
+                            environmentId = environmentId,
                         ) { id -> questionProgress.getOrPut(id) { QuestionProgress() } }
                     }
                 }
@@ -548,6 +557,8 @@ private fun TransformingLazyColumnScope.requestItems(
     runner: ActionRunner,
     sentText: String,
     afterAnswer: suspend () -> Unit,
+    nav: NavHostController,
+    environmentId: String,
     progressFor: (String) -> QuestionProgress,
 ) {
     val key = request.requestId
@@ -583,8 +594,37 @@ private fun TransformingLazyColumnScope.requestItems(
                 }
             }
         }
-        is PendingRequest.UserInput -> questionItems(request, progressFor(request.requestId), runner, sentText, afterAnswer)
+        is PendingRequest.UserInput -> questionItems(request, progressFor(request.requestId), runner, sentText, afterAnswer, nav, environmentId)
         is PendingRequest.Other -> item(key = "other-$key") { Text(stringResource(R.string.request_other), color = Muted, textAlign = TextAlign.Center) }
+    }
+    // Some requests want a bigger screen (screenshots, long diffs); the request stays pending on the server.
+    item(key = "phone-$key") { OpenOnPhonePill(environmentId, request.threadId) }
+}
+
+@Composable
+private fun OpenOnPhonePill(environmentId: String, threadId: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var result by remember { mutableStateOf<Boolean?>(null) }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        CompactButton(
+            onClick = {
+                scope.launch {
+                    result = Phone.openThread(context, environmentId, threadId)
+                    delay(3_000)
+                    result = null
+                }
+            },
+            colors = ButtonDefaults.filledTonalButtonColors(),
+            icon = { Icon(painterResource(R.drawable.ic_action_phone), contentDescription = null, modifier = Modifier.size(16.dp)) },
+            label = {
+                Text(
+                    stringResource(when (result) { true -> R.string.opened_on_phone; false -> R.string.phone_unavailable; null -> R.string.open_on_phone }),
+                    color = if (result == false) ErrorColor else androidx.compose.ui.graphics.Color.Unspecified,
+                    maxLines = 1,
+                )
+            },
+        )
     }
 }
 
@@ -601,6 +641,8 @@ private fun TransformingLazyColumnScope.questionItems(
     runner: ActionRunner,
     sentText: String,
     afterAnswer: suspend () -> Unit,
+    nav: NavHostController,
+    environmentId: String,
 ) {
     val questions = request.questions
     if (questions.isEmpty()) return
@@ -647,8 +689,11 @@ private fun TransformingLazyColumnScope.questionItems(
         )
     }
     if (question.allowCustomAnswer || question.options.isEmpty()) item(key = "qv-$key-${question.id}") {
-        val voice = rememberTextInput(question.question) { answer(listOf(it)) }
-        FilledTonalButton(onClick = voice, enabled = request.canRespond, modifier = Modifier.fillMaxWidth(), label = { Centered(stringResource(R.string.answer_by_voice)) })
+        // The question goes along as context, so the cleanup reads the answer against it.
+        val entry = rememberTextEntry(nav, environmentId, "answer:$key:${question.id}", question.question, { VoiceRequest(VoiceMode.Answer, context = question.question) }) { answer(listOf(it)) }
+        TextEntryRow(entry, enabled = request.canRespond) {
+            FilledTonalButton(onClick = entry.system, enabled = request.canRespond, modifier = Modifier.weight(1f), label = { Centered(stringResource(R.string.dictate)) })
+        }
     }
     item(key = "qd-$key") {
         OutlinedButton(
@@ -695,6 +740,7 @@ fun MessageScreen(nav: NavHostController, environmentId: String, threadId: Strin
     val sent = stringResource(R.string.sent)
     fun send(text: String) = runner.run(sent, after = { delay(1_000); nav.popBackStack() }) { sendReply(it, threadId, text) }
     val dictate = rememberTextInput(stringResource(R.string.reply)) { send(it) }
+    val serverVoice = rememberServerVoice(environmentId)
     val quick = listOf(stringResource(R.string.quick_continue), stringResource(R.string.quick_yes), stringResource(R.string.quick_stop))
 
     ScreenList {
@@ -715,7 +761,7 @@ fun MessageScreen(nav: NavHostController, environmentId: String, threadId: Strin
                 secondaryLabel = { Text(followUpText(draft.effectiveFollowUp), color = Muted, maxLines = 1) },
             )
         }
-        item(key = "voice") {
+        if (serverVoice) item(key = "voice") {
             Button(
                 onClick = { nav.navigate(Routes.voice(environmentId, VoiceTarget.Reply(threadId))) },
                 modifier = Modifier.fillMaxWidth(),
@@ -790,12 +836,15 @@ fun ThreadMenuScreen(nav: NavHostController, environmentId: String, threadId: St
     val deletedText = stringResource(R.string.deleted)
     val openedText = stringResource(R.string.opened_on_phone)
     val phoneUnavailable = stringResource(R.string.phone_unavailable)
-    val rename = rememberTextInput(renameLabel) { title ->
+    val rename = rememberTextEntry(nav, environmentId, "rename:$threadId", renameLabel, {
+        VoiceRequest(VoiceMode.Title, env?.shell?.let { VoiceWords.of(it, it.threads[threadId]?.projectId) }.orEmpty())
+    }) { title ->
         runner.run(renamedText) { it.dispatch(Commands.rename(threadId, title)) }
     }
     if (env == null || item == null) {
         // Archived or deleted from here: the row left the list.
-        ScreenList { feedbackItem(feedback, runner) { feedback = null }; item { CircularProgressIndicator() } }
+        if (feedback == null) return LoadingScreen(stringResource(R.string.loading_thread))
+        ScreenList { feedbackItem(feedback, runner) { feedback = null } }
         return
     }
     val snoozed = item.row.snoozedUntil?.let { Snooze.parse(it) }?.takeIf { it.isAfter(Instant.now()) }
@@ -866,7 +915,9 @@ fun ThreadMenuScreen(nav: NavHostController, environmentId: String, threadId: St
                 }
             }
         }
-        item(key = "rename") { MenuButton(R.drawable.ic_action_rename, renameLabel, onClick = rename) }
+        item(key = "rename") {
+            TextEntryRow(rename) { MenuButton(R.drawable.ic_action_rename, renameLabel, modifier = Modifier.weight(1f), onClick = rename.system) }
+        }
         item(key = "regenerate") {
             val regenerating = item.row.titleRegenerating
             MenuButton(R.drawable.ic_action_regenerate, stringResource(if (regenerating) R.string.menu_regenerating else R.string.menu_regenerate), enabled = !regenerating) {
@@ -888,11 +939,11 @@ fun ThreadMenuScreen(nav: NavHostController, environmentId: String, threadId: St
 }
 
 @Composable
-private fun MenuButton(icon: Int, label: String, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
+private fun MenuButton(icon: Int, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
     FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         icon = { Icon(painterResource(icon), contentDescription = null, tint = if (danger) ErrorColor else LocalContentColor.current, modifier = Modifier.size(20.dp)) },
         label = { Text(label, maxLines = 2, color = if (danger) ErrorColor else LocalContentColor.current) },
     )

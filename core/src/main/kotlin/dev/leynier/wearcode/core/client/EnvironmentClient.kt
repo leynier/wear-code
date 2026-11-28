@@ -7,6 +7,7 @@ import dev.leynier.wearcode.core.auth.DpopSigner
 import dev.leynier.wearcode.core.auth.Routes
 import dev.leynier.wearcode.core.auth.VoiceClient
 import dev.leynier.wearcode.core.auth.VoiceDestination
+import dev.leynier.wearcode.core.auth.VoiceRequest
 import dev.leynier.wearcode.core.auth.StoredSession
 import dev.leynier.wearcode.core.bool
 import dev.leynier.wearcode.core.arr
@@ -252,12 +253,22 @@ class EnvironmentClient(
 
     private val voice by lazy { VoiceClient(auth) }
 
-    /** Where this server would transcribe a recording, or null when it has no speech setup. */
-    suspend fun voiceDestination(): VoiceDestination? = voice.destination(onRoute(), freshSession())
+    @Volatile private var voiceChecked: Pair<Long, VoiceDestination?>? = null
 
-    suspend fun transcribe(destination: VoiceDestination, pcm16: ShortArray): String = voice.transcribe(onRoute(), freshSession(), destination, pcm16)
+    /**
+     * Where this server would transcribe a recording, or null when it has no speech setup. Every
+     * text field asks before showing its mic, so the answer is kept for a while (shorter when no).
+     */
+    suspend fun voiceDestination(): VoiceDestination? {
+        val now = System.currentTimeMillis()
+        voiceChecked?.let { (at, found) -> if (now - at < if (found != null) 10 * 60_000 else 60_000) return found }
+        return voice.destination(onRoute(), freshSession()).also { voiceChecked = now to it }
+    }
 
-    suspend fun cleanupTranscript(text: String): String = voice.cleanup(onRoute(), freshSession(), text)
+    suspend fun transcribe(destination: VoiceDestination, pcm16: ShortArray, request: VoiceRequest? = null): String =
+        voice.transcribe(onRoute(), freshSession(), destination, pcm16, request)
+
+    suspend fun cleanupTranscript(text: String, request: VoiceRequest? = null): String = voice.cleanup(onRoute(), freshSession(), text, request)
 
     private fun currentRpc(): RpcSession = rpc?.takeIf { !it.closed.isCompleted } ?: throw NotConnectedException()
 

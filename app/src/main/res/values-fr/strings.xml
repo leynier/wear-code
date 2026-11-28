@@ -70,7 +70,6 @@
     <string name="decision_cancel">Annuler</string>
     <string name="already_resolved">Déjà traité</string>
     <string name="question_title">Question %1$d sur %2$d</string>
-    <string name="answer_by_voice">Répondre à la voix ou au clavier</string>
     <string name="next">Suivant</string>
     <string name="send">Envoyer</string>
     <string name="dismiss_question">Ignorer la question</string>
@@ -223,4 +222,10 @@
     <string name="on_machine">sur %1$s</string>
     <string name="pair_more_machines">Associez d’autres machines à la montre (Wear Code sur le téléphone) pour y lancer des fils.</string>
     <string name="open_in_browser">Ouvrir dans %1$s</string>
+    <string name="loading_thread">Chargement du fil…</string>
+    <string name="loading_threads">Chargement des fils…</string>
+    <string name="loading_models">Chargement des modèles…</string>
+    <string name="loading_voice">Vérification de la voix…</string>
+    <string name="loading_projects">Chargement des projets…</string>
+    <string name="loading_subagents">Chargement des sous-agents…</string>
 </resources>

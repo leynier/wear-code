@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -98,6 +99,8 @@ class Repository(
             session.environmentId to newClient(session)
         }
         clients.value = map
+        // The list is derived on another tick; without this the welcome screen flashes before it.
+        environments.first { it.size == map.size }
         loaded = true
         ready.value = true
         if (foreground) map.values.forEach { it.start() }

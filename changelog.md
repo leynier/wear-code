@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- Server voice with cleanup in every text field where it helps: project search, thread rename and typed answers to an agent's question, next to the system's own dictation. Each field sends its own cleanup instructions and your project and branch names as known words.
+- "Open on phone" on every pending request, for questions that need a bigger screen.
+- Loading screens with the Wear Code mark and a short label of what is loading.
+
+### Fixed
+
+- Questions that do not forbid a typed answer now offer one, as on the phone and desktop.
+- Spoken project names match their written spelling ("wear code" finds "wear-code").
+- The welcome screen no longer flashes for a frame on launch.
+
 ## [0.1.0] - 2026-11-28
 
 First public release.

@@ -105,7 +105,8 @@ object Requests {
                 o.str("label")?.let { QuestionOption(it, o.str("description").orEmpty(), o.str("value")) }
             },
             multiSelect = q.bool("multiSelect") == true,
-            allowCustomAnswer = q.bool("allowCustomAnswer") == true,
+            // Allowed unless the provider says no, as the phone and desktop read it.
+            allowCustomAnswer = q.bool("allowCustomAnswer") != false,
             required = q.bool("required") != false,
         )
     }

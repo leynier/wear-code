@@ -70,7 +70,6 @@
     <string name="decision_cancel">Cancelar</string>
     <string name="already_resolved">Já resolvido</string>
     <string name="question_title">Pergunta %1$d de %2$d</string>
-    <string name="answer_by_voice">Responda por voz ou teclado</string>
     <string name="next">Próxima</string>
     <string name="send">Enviar</string>
     <string name="dismiss_question">Dispensar pergunta</string>
@@ -223,4 +222,10 @@
     <string name="on_machine">em %1$s</string>
     <string name="pair_more_machines">Pareie mais máquinas com o relógio (Wear Code no telefone) para rodar threads nelas.</string>
     <string name="open_in_browser">Abrir no %1$s</string>
+    <string name="loading_thread">Carregando thread…</string>
+    <string name="loading_threads">Carregando threads…</string>
+    <string name="loading_models">Carregando modelos…</string>
+    <string name="loading_voice">Verificando a voz…</string>
+    <string name="loading_projects">Carregando projetos…</string>
+    <string name="loading_subagents">Carregando subagentes…</string>
 </resources>

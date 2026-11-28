@@ -18,8 +18,9 @@ object NewTask {
         return q.isEmpty() || fold(project.title).contains(q)
     }
 
+    /** Accents, case, spaces and separators fold away, so a spoken "wear code" finds "wear-code". */
     private fun fold(text: String): String =
-        java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+        java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("[^\\p{L}\\p{N}]+"), "").lowercase()
 
     /** Model and mode for a thread without a project: the user's newest thread, then the server fallback. */
     fun scratchModel(state: ShellState, settings: ServerSettingsView): JsonElement? =

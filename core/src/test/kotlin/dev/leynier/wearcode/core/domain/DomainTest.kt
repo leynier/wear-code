@@ -245,7 +245,9 @@ class RequestsTest {
           ],
           "visibleTurnItems":[
             {"position":3,"visibility":"local","item":{"id":"i2","type":"user_input_request","requestId":"r2","questions":[
-              {"id":"q1","header":"DB","question":"Which DB?","options":[{"label":"Postgres","description":"pg","value":"pg"},{"label":"SQLite","description":"lite"}],"allowCustomAnswer":true}
+              {"id":"q1","header":"DB","question":"Which DB?","options":[{"label":"Postgres","description":"pg","value":"pg"},{"label":"SQLite","description":"lite"}],"allowCustomAnswer":true},
+              {"id":"q2","header":"","question":"Which branch?","options":[{"label":"main","description":""}]},
+              {"id":"q3","header":"","question":"Pick one","options":[{"label":"a","description":""}],"allowCustomAnswer":false}
             ]}}
           ]}""")
         val requests = Requests.fromProjection("t", projection)
@@ -253,7 +255,10 @@ class RequestsTest {
         val approval = requests[0] as PendingRequest.Approval
         assertEquals("rm -rf build", approval.prompt)
         assertEquals(listOf("accept", "decline"), approval.options!!.map { it.decision })
-        val question = (requests[1] as PendingRequest.UserInput).questions.single()
+        val questions = (requests[1] as PendingRequest.UserInput).questions
+        val question = questions.first()
+        // A missing flag allows a typed answer; only an explicit false hides it.
+        assertEquals(listOf(true, true, false), questions.map { it.allowCustomAnswer })
         assertEquals(listOf("pg", "SQLite"), question.options.map { it.answer })
         assertTrue(question.allowCustomAnswer)
         assertFalse(requests[2].canRespond)

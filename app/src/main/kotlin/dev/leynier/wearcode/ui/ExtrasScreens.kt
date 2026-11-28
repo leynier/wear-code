@@ -133,10 +133,11 @@ fun SubagentsScreen(nav: NavHostController, environmentId: String, threadId: Str
         }
     }
 
+    if (agents == null) return LoadingScreen(stringResource(R.string.loading_subagents))
     ScreenList {
         item { ListHeader { Text(stringResource(R.string.subagents)) } }
         when (val list = agents) {
-            null -> item { CircularProgressIndicator() }
+            null -> Unit
             else -> {
                 if (list.isEmpty()) item { Text(stringResource(R.string.no_subagents), color = Muted, textAlign = TextAlign.Center) }
                 for (agent in list.sortedByDescending { it.active }) item(key = agent.id) {
