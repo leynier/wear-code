@@ -10,6 +10,12 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](license)
 ![Wear OS](https://img.shields.io/badge/Wear%20OS-5%2B-4285F4)
 
+<br />
+
+<img src="docs/media/demo.gif" width="720" alt="Wear Code on a Pixel Watch: thread shelves, approvals, questions and threads" />
+
+<sub>[Watch the full video](https://github.com/leynier/wear-code/releases/download/v0.1.0/wear-code-promo.mp4) · recorded with made-up threads on a T3 Code dev server</sub>
+
 </div>
 
 > [!IMPORTANT]
@@ -41,17 +47,24 @@ Wear Code connects the watch straight to your T3 Code server, using the same pub
 
 ## Install
 
-Wear Code is not on the Play Store. Build it and install it over wireless debugging:
+Wear Code is not on the Play Store. Each [release](https://github.com/leynier/wear-code/releases/latest) has a signed APK for the watch and one for the phone; install both over wireless debugging:
+
+```sh
+adb -s <watch-serial> install -r wear-code-watch-<version>.apk
+adb -s <phone-serial> install -r wear-code-phone-<version>.apk
+```
+
+Both apps must be signed with the same key, or the Wearable Data Layer will not connect them, so install the watch and phone APKs from the same source (both from a release, or both from your own build).
+
+To build them yourself:
 
 ```sh
 ./gradlew :app:assembleRelease :mobile:assembleRelease
-adb -s <watch-serial> install -r app/build/outputs/apk/release/app-release.apk
-adb -s <phone-serial> install -r mobile/build/outputs/apk/release/mobile-release.apk
 ```
 
-The watch and phone apps must share the same `applicationId` and signing key, or the Wearable Data Layer will not connect them. The release build is signed with your local debug key; it is meant for personal use.
+Local release builds use the key in `~/.config/wear-code/signing.properties` when it exists (or the file named by `WEARCODE_SIGNING`), and your debug key otherwise. A side-by-side development variant ("Wear Code Dev", `dev.leynier.wearcode.dev`) builds with `assembleDebug`.
 
-A side-by-side development variant ("Wear Code Dev", `dev.leynier.wearcode.dev`) builds with `assembleDebug`.
+Pushing a `v*` tag runs [the release workflow](.github/workflows/release.yml), which tests, builds, signs and publishes both APKs.
 
 ## Pair a server
 

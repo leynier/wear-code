@@ -1,7 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+/** Release signing from WEARCODE_SIGNING (a properties file) or ~/.config/wear-code/signing.properties. */
+val releaseSigning: Properties? = (System.getenv("WEARCODE_SIGNING") ?: "${System.getProperty("user.home")}/.config/wear-code/signing.properties")
+    .let(::File).takeIf { it.isFile }?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
 android {
     namespace = "dev.leynier.wearcode.mobile"
@@ -14,8 +20,20 @@ android {
         applicationId = "dev.leynier.wearcode"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // Release builds from a tag set these (see .github/workflows/release.yml).
+        versionCode = System.getenv("WEARCODE_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("WEARCODE_VERSION_NAME") ?: "0.1.0"
+    }
+
+    signingConfigs {
+        releaseSigning?.let { props ->
+            create("release") {
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -26,7 +44,7 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseSigning != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 
