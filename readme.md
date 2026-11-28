@@ -14,7 +14,7 @@
 
 <img src="docs/media/demo.gif" width="720" alt="Wear Code on a Pixel Watch: thread shelves, approvals, questions and threads" />
 
-<sub>[Watch the full video](https://github.com/leynier/wear-code/releases/download/v0.1.0/wear-code-promo.mp4) · recorded with made-up threads on a T3 Code dev server</sub>
+<sub>[Watch the full video](https://github.com/leynier/wear-code/releases/download/demo/wear-code-launch.mp4) · recorded with made-up threads on a T3 Code dev server</sub>
 
 </div>
 

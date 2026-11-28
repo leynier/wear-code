@@ -251,9 +251,37 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
         if (!state.isScrollInProgress && opened) stickToBottom = !state.canScrollForward
     }
     val contentKey = Triple(blocks.lastOrNull()?.key, (blocks.lastOrNull() as? TimelineBlock.Message)?.entry?.let { (it as? TimelineEntry.AgentMessage)?.text?.length }, requests?.size)
+    val hasOlder = allBlocks.size > blocks.size || (!olderExhausted && snapshot?.hasOlder == true && (olderCursor ?: snapshot?.historyCursor) != null)
+    // Rows above the first request card, mirroring the list below, so a pending approval or
+    // question opens at its start (its command or question) rather than at its last buttons.
+    fun itemsBeforeRequests(): Int {
+        var n = 3 + if (hasOlder) 1 else 0
+        n += when {
+            timeline.isNullOrEmpty() -> 1
+            else -> blocks.sumOf { block ->
+                when (block) {
+                    is TimelineBlock.Message -> (block.entry as? TimelineEntry.AgentMessage)?.let { 1 + MarkdownCache.parse(it.text).size } ?: 1
+                    is TimelineBlock.Tools -> 1 + if (showAllTools || block.key in expandedTools) block.entries.size else 0
+                }
+            }
+        }
+        n += when (val f = feedback) {
+            null -> 0
+            is Feedback.Done -> if (f.undo != null) 2 else 1
+            else -> 1
+        }
+        return n
+    }
+    var anchoredToRequest by remember { mutableStateOf(false) }
     LaunchedEffect(contentKey, timeline != null) {
         if (timeline == null && live) return@LaunchedEffect
-        if (!opened || stickToBottom) {
+        val pending = requests?.isNotEmpty() == true
+        if (pending && !anchoredToRequest && (!opened || stickToBottom)) {
+            state.scrollToItem(itemsBeforeRequests())
+            anchoredToRequest = true
+            opened = true
+            stickToBottom = false
+        } else if (!opened || stickToBottom) {
             val last = state.layoutInfo.totalItemsCount - 1
             if (last >= 0) state.scrollToItem(last)
             opened = true
@@ -290,7 +318,6 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
                 }
 
                 val subagents = snapshot?.subagents.orEmpty()
-                val hasOlder = allBlocks.size > blocks.size || (!olderExhausted && snapshot?.hasOlder == true && (olderCursor ?: snapshot?.historyCursor) != null)
                 // A small pill, not a full-width button: it is a secondary control above the history.
                 if (hasOlder) item(key = "older") {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

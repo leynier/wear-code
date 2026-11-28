@@ -36,15 +36,14 @@ class DemoSeedTest {
     private data class Seed(val project: String, val text: String, val scenario: String, val after: String = "")
 
     private val seeds = listOf(
-        Seed("checkout-api", "Add rate limiting to the public checkout endpoints", "approval"),
-        Seed("mobile-app", "Pick a charting library for the new dashboard", "question"),
-        Seed("infra", "Investigate the flaky integration tests on main", "bench-stream"),
-        Seed("checkout-api", "Refactor the auth middleware to use typed sessions", "multi-turn", after = "pin"),
-        Seed("landing-site", "Write the launch announcement for the beta", "showcase"),
-        Seed("mobile-app", "Fix the crash when rotating the order screen", "command-output"),
-        Seed("infra", "Plan the database migration to Postgres 18", "todo-list", after = "snooze"),
-        Seed("landing-site", "Update the pricing page copy", "multi-turn", after = "settle"),
-        Seed("checkout-api", "Upgrade Kotlin and Ktor dependencies", "multi-turn", after = "settle"),
+        Seed("infra", "Why is CI flaky on main?", "wear-report", after = "pin"),
+        Seed("checkout-api", "Add rate limiting to checkout", "wear-approval"),
+        Seed("web-dashboard", "Add charts to the dashboard", "wear-question"),
+        Seed("mobile-app", "Fix the crash when rotating the order screen", "multi-turn"),
+        Seed("checkout-api", "Upgrade Kotlin and Ktor", "bench-stream"),
+        Seed("infra", "Plan the move to Postgres 18", "todo-list", after = "snooze"),
+        Seed("web-dashboard", "Update the pricing page copy", "multi-turn", after = "settle"),
+        Seed("mobile-app", "Write the beta release notes", "multi-turn", after = "settle"),
     )
 
     @Test
@@ -60,9 +59,12 @@ class DemoSeedTest {
         client.start()
         withTimeout(30_000) { client.state.first { it.status == ConnectionStatus.Live } }
 
+        // WEARCODE_SEED_ONLY=<scenario> launches just that one again (to re-record a pending request).
+        val only = System.getenv("WEARCODE_SEED_ONLY")
+        val seeds = if (only == null) seeds else seeds.filter { it.scenario == only }
+        val existing = client.state.value.shell.projects.values.associateBy { it.title }
         val projects = seeds.map { it.project }.distinct().associateWith { name ->
-            val created = client.rpcCall("projects.createNew", buildJsonObject { put("name", name) }) as JsonObject
-            created["projectId"]!!.jsonPrimitive.content
+            existing[name]?.id ?: (client.rpcCall("projects.createNew", buildJsonObject { put("name", name) }) as JsonObject)["projectId"]!!.jsonPrimitive.content
         }
         withTimeout(30_000) { client.state.first { s -> projects.values.all { it in s.shell.projects } } }
 
