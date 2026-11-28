@@ -27,4 +27,4 @@ Thanks for your interest! Wear Code is a personal, unofficial project that fills
 - Explain what changed, how you verified it (screenshots or a short recording for UI changes) and any risk.
 - New user-facing text needs all 10 locales.
 
-By contributing you agree that your contributions are licensed under the [MIT License](LICENSE) and that you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+By contributing you agree that your contributions are licensed under the [MIT License](license) and that you follow the [Code of Conduct](code_of_conduct.md).

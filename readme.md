@@ -7,7 +7,7 @@
 **Your coding agents, on your wrist.** An unofficial Wear OS client for [T3 Code](https://github.com/pingdotgg/t3code).
 
 [![CI](https://github.com/leynier/wear-code/actions/workflows/ci.yml/badge.svg)](https://github.com/leynier/wear-code/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](license)
 ![Wear OS](https://img.shields.io/badge/Wear%20OS-5%2B-4285F4)
 
 </div>
@@ -69,7 +69,7 @@ The watch asks for `orchestration:read`, `orchestration:operate` and `relay:read
 | [`app`](app) | The Wear OS app: Compose for Wear OS UI, Keystore-backed keys and storage, tiles, complications and background refresh. |
 | [`mobile`](mobile) | The phone companion: scans the pairing QR and hands the link to the watch over the Data Layer. |
 
-Design notes live in [docs/](docs/README.md). [AGENTS.md](AGENTS.md) is the guide for coding agents and contributors.
+Design notes live in [docs/](docs/readme.md). [AGENTS.md](AGENTS.md) is the guide for coding agents and contributors.
 
 ## Develop
 
@@ -89,8 +89,8 @@ WEARCODE_IT_URL=http://127.0.0.1:<port> WEARCODE_IT_CODES=/path/to/file-with-a-c
 
 ## Contributing
 
-Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately as described in [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome; see [contributing.md](contributing.md). Please report security problems privately as described in [security.md](security.md).
 
 ## License
 
-[MIT](LICENSE) © Leynier Gutiérrez González. The MIT license covers this repository's source code only. T3 Code and its brand belong to T3 Tools, Inc.; Wear OS is a trademark of Google LLC.
+[MIT](license) © Leynier Gutiérrez González. The MIT license covers this repository's source code only. T3 Code and its brand belong to T3 Tools, Inc.; Wear OS is a trademark of Google LLC.
