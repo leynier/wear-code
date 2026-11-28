@@ -39,6 +39,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -287,7 +293,11 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
             stickToBottom = false
         } else if (!opened || stickToBottom) {
             val last = state.layoutInfo.totalItemsCount - 1
-            if (last >= 0) state.scrollToItem(last)
+            // Scrolling to the last item leaves it mid-screen; the extra scroll stops at the real end.
+            if (last >= 0) {
+                state.scrollToItem(last)
+                state.scrollBy(state.layoutInfo.viewportSize.height.toFloat())
+            }
             opened = true
             stickToBottom = true
         }
@@ -298,8 +308,15 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
     }
 
     ScreenScaffold(scrollState = state) { padding ->
+        // The actions end the list, so they sit low on the screen and leave room for the conversation.
+        val listPadding = PaddingValues(
+            start = padding.calculateStartPadding(LayoutDirection.Ltr),
+            top = padding.calculateTopPadding(),
+            end = padding.calculateEndPadding(LayoutDirection.Ltr),
+            bottom = 14.dp,
+        )
         Box(Modifier.fillMaxSize()) {
-            TransformingLazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxSize()) {
+            TransformingLazyColumn(state = state, contentPadding = listPadding, modifier = Modifier.fillMaxSize()) {
                 item(key = "title") { ListHeader { Text(item.row.title.ifBlank { "—" }, maxLines = 3, textAlign = TextAlign.Center) } }
                 item(key = "status") {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -378,7 +395,7 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
 
                 feedbackItem(actionFeedback, actionRunner, key = "action-fb") { actionFeedback = null }
                 // Breathing room between the last message and the controls.
-                item(key = "actions-gap") { Spacer(Modifier.height(12.dp)) }
+                item(key = "actions-gap") { Spacer(Modifier.height(4.dp)) }
                 item(key = "actions") {
                     // A compact Reply pill, centred, with stop (while working) or continue (after a stop or usage limit) beside it.
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
@@ -416,14 +433,15 @@ fun ThreadScreen(nav: NavHostController, environmentId: String, threadId: String
                         }
                     }
                 }
-                // Room below the actions so the round screen does not clip them.
-                item(key = "bottom-space") { Spacer(Modifier.size(28.dp)) }
             }
             if (opened && state.canScrollForward) {
                 FilledTonalIconButton(
                     onClick = {
                         stickToBottom = true
-                        scope.launch { state.animateScrollToItem((state.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) }
+                        scope.launch {
+                            state.animateScrollToItem((state.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+                            state.animateScrollBy(state.layoutInfo.viewportSize.height.toFloat())
+                        }
                     },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp).size(30.dp).alpha(0.9f),
                 ) {
