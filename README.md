@@ -69,7 +69,7 @@ The watch asks for `orchestration:read`, `orchestration:operate` and `relay:read
 | [`app`](app) | The Wear OS app: Compose for Wear OS UI, Keystore-backed keys and storage, tiles, complications and background refresh. |
 | [`mobile`](mobile) | The phone companion: scans the pairing QR and hands the link to the watch over the Data Layer. |
 
-Design notes (in Spanish) live in [docs/](docs/README.md). [AGENTS.md](AGENTS.md) is the guide for coding agents and contributors.
+Design notes live in [docs/](docs/README.md). [AGENTS.md](AGENTS.md) is the guide for coding agents and contributors.
 
 ## Develop
 

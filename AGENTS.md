@@ -7,7 +7,7 @@ An unofficial Wear OS client for T3 Code, plus a phone companion that pairs the 
 - `core/`: pure JVM (Kotlin). Pairing and DPoP (`auth/`), the Effect RPC client over WebSocket (`rpc/`), one connection per environment with route selection (`client/EnvironmentClient.kt`), and the domain (`domain/`: thread shelves, requests, commands, model catalog, Markdown, subagents). No Android imports here.
 - `app/`: the Wear OS app (Compose for Wear OS Material 3). `data/` holds the Keystore, stores and the repository; `ui/` the screens; `widget/` and `tile/` the tiles and complications.
 - `mobile/`: the phone companion (Compose Material 3, CameraX + ML Kit QR). It only relays a pairing link to the watch over the Wearable Data Layer.
-- `docs/`: design notes in Spanish (spec, design, tasks, tests, decisions). Update `docs/02-diseno.md` when a decision it records changes.
+- `docs/`: design notes (spec, design, tasks, tests, decisions). Update `docs/02-design.md` when a decision it records changes.
 
 ## Build and verify
 

@@ -165,6 +165,9 @@ class EnvironmentClient(
 
     suspend fun launchThread(input: JsonObject): JsonElement = currentRpc().call(Commands.LAUNCH, input)
 
+    /** Any other RPC on the live session; dev tooling uses it (projects.createNew). */
+    suspend fun rpcCall(method: String, payload: JsonElement): JsonElement = currentRpc().call(method, payload)
+
     /** Creates (or returns) the internal project for threads without a project, like "No project" in T3 Code. */
     suspend fun ensureScratchProject(): String {
         val result = currentRpc().call("projects.ensureScratch", JsonObject(emptyMap())) as? JsonObject

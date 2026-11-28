@@ -1,134 +1,134 @@
-# Spec: T3 Code para Wear OS
+# Spec: Wear Code
 
-## Problema
+## Problem
 
-Los agentes de T3 Code se quedan parados cuando piden una aprobación o hacen una pregunta, y el usuario no siempre tiene el teléfono o la computadora a mano. Las notificaciones del teléfono ya llegan al reloj, pero desde el reloj solo se pueden leer: para responder hay que sacar el teléfono.
+T3 Code agents stall when they ask for an approval or ask a question, and the user does not always have their phone or computer at hand. Phone notifications already reach the watch, but on the watch they can only be read: to respond you have to take out the phone.
 
-## Objetivo
+## Goal
 
-Una app para Wear OS que permita **enterarse y desbloquear agentes desde la muñeca**: ver qué hilos necesitan atención, aprobar o rechazar, responder preguntas, mandar instrucciones cortas, detener, posponer y archivar hilos, y crear una tarea nueva por voz. Todo lo que pida leer código o tomar decisiones con contexto se queda en el teléfono o la computadora.
+A Wear OS app that lets you **find out about and unblock agents from your wrist**: see which threads need attention, approve or reject, answer questions, send short instructions, stop, snooze and archive threads, and create a new task by voice. Anything that requires reading code or making decisions with context stays on the phone or computer.
 
-## Restricciones
+## Constraints
 
-1. **No se modifica nada fuera de la app de Wear OS.** Ni la app móvil, ni el servidor, ni los contratos, ni el relay. El usuario no controla esas piezas.
-2. **El reloj se conecta directamente al servidor de T3 Code**, usando el mismo protocolo público que usan los clientes oficiales (HTTP para la autenticación y WebSocket con Effect RPC en JSON). No hay puente con la app móvil: la Wearable Data Layer solo comunica apps con el mismo `applicationId` y el mismo certificado de firma, y la app oficial no es nuestra.
-3. **Kotlin y Compose for Wear OS.** Sin Flutter ni React Native.
-4. **Las notificaciones siguen siendo del teléfono.** La app del reloj no publica notificaciones propias.
-5. **Las aprobaciones funcionan igual que en el teléfono.** Sin confirmación extra para comandos de shell ni para ninguna otra decisión.
-6. **Rendimiento y batería.** El reloj solo mantiene un socket abierto mientras la app está en primer plano y pide al servidor el mínimo de datos posible.
+1. **Nothing outside the Wear OS app is modified.** Not the mobile app, not the server, not the contracts, not the relay. The user does not control those pieces.
+2. **The watch connects directly to the T3 Code server**, using the same public protocol the official clients use (HTTP for authentication and WebSocket with Effect RPC in JSON). There is no bridge with the mobile app: the Wearable Data Layer only connects apps with the same `applicationId` and the same signing certificate, and the official app is not ours.
+3. **Kotlin and Compose for Wear OS.** No Flutter or React Native.
+4. **Notifications remain the phone's job.** The watch app does not post its own notifications.
+5. **Approvals work the same as on the phone.** No extra confirmation for shell commands or for any other decision.
+6. **Performance and battery.** The watch only keeps a socket open while the app is in the foreground and requests as little data from the server as possible.
 
-## Usuario
+## User
 
-Una persona que ya usa T3 Code con un servidor propio (escritorio o `t3` en una máquina remota) y tiene un reloj con Wear OS. Sabe crear un enlace de emparejamiento desde Ajustes → Sharing & access.
+Someone who already uses T3 Code with their own server (desktop or `t3` on a remote machine) and has a Wear OS watch. They know how to create a pairing link from Settings → Sharing & access.
 
-## Alcance
+## Scope
 
-### Funciones
+### Features
 
-| ID | Función | Qué hace |
+| ID | Feature | What it does |
 |---|---|---|
-| F1 | Emparejar entorno | Añadir un servidor de T3 Code con su dirección y un código de emparejamiento. Admite varios entornos. |
-| F2 | Hilos que necesitan atención | Lista agrupada por entorno con los hilos activos y su estado: aprobación, pregunta, solicitud de invitado, trabajando, esperando, error, límite de uso, listo. |
-| F3 | Detalle mínimo de hilo | Título, proyecto, estado, último mensaje del agente en texto plano truncado y la solicitud pendiente si existe. |
-| F4 | Aprobaciones | Aprobar, rechazar y el resto de opciones que el proveedor ofrezca para esa solicitud, igual que el teléfono. |
-| F5 | Responder preguntas | Elegir opciones de una pregunta del agente o escribir/dictar texto libre. |
-| F6 | Mensaje de seguimiento | Mandar una instrucción a un hilo por voz, teclado o respuestas rápidas ("Continúa", "Sí", "Detente"). |
-| F7 | Detener | Detener el turno en curso de un hilo. |
-| F8 | Posponer | Posponer un hilo con presets y deshacerlo. |
-| F9 | Archivar | Archivar un hilo y deshacerlo. |
-| F10 | Nueva tarea por voz | Elegir un proyecto reciente, dictar la tarea, confirmar y lanzarla con los valores por defecto del proyecto. |
-| F11 | Abrir en el teléfono | Abrir cualquier hilo en el teléfono (app oficial si está instalada, si no app.t3.codes). |
-| F12 | Tile | Resumen: cuántos hilos esperan respuesta y cuántos trabajan, con los dos más urgentes. |
-| F13 | Complication | Número de hilos que esperan una respuesta del usuario (aprobaciones más preguntas). |
-| F14 | Estado de conexión | Mostrar siempre si los datos son en vivo, de hace cuánto, o por qué no hay conexión. |
+| F1 | Pair environment | Add a T3 Code server with its address and a pairing code. Supports multiple environments. |
+| F2 | Threads that need attention | List grouped by environment with the active threads and their status: approval, question, guest request, working, waiting, error, usage limit, ready. |
+| F3 | Minimal thread detail | Title, project, status, the agent's last message as truncated plain text, and the pending request if there is one. |
+| F4 | Approvals | Approve, reject and the other options the provider offers for that request, same as the phone. |
+| F5 | Answer questions | Pick options for an agent's question or type/dictate free text. |
+| F6 | Follow-up message | Send an instruction to a thread by voice, keyboard or quick replies ("Continue", "Yes", "Stop"). |
+| F7 | Stop | Stop a thread's running turn. |
+| F8 | Snooze | Snooze a thread with presets and undo it. |
+| F9 | Archive | Archive a thread and undo it. |
+| F10 | New task by voice | Pick a recent project, dictate the task, confirm and launch it with the project's defaults. |
+| F11 | Open on phone | Open any thread on the phone (official app if installed, otherwise app.t3.codes). |
+| F12 | Tile | Summary: how many threads are waiting for a response and how many are working, with the two most urgent. |
+| F13 | Complication | Number of threads waiting for a response from the user (approvals plus questions). |
+| F14 | Connection status | Always show whether the data is live, how old it is, or why there is no connection. |
 
-### Fuera de alcance
+### Out of scope
 
-Diffs, terminal, archivos, previews y navegador, revisión de PRs, issues, elegir modelo o proveedor, adjuntos, ajustes del servidor, gestionar accesos, límites de uso, notificaciones propias, T3 Connect (necesita inicio de sesión con Clerk y un `client_id` que solo admite las apps oficiales), workflows, tareas programadas y subagentes como hilos propios (sus solicitudes sí se muestran en el hilo padre).
+Diffs, terminal, files, previews and browser, PR review, issues, choosing a model or provider, attachments, server settings, managing access, usage limits, own notifications, T3 Connect (requires Clerk sign-in and a `client_id` that only allows the official apps), workflows, scheduled tasks, and subagents as their own threads (their requests are shown in the parent thread).
 
-## Comportamiento y criterios de aceptación
+## Behavior and acceptance criteria
 
-### F1 Emparejar entorno
+### F1 Pair environment
 
-1. El usuario introduce la dirección del servidor (`host`, `host:puerto` o URL completa) y el código de 12 caracteres. También puede pegar o dictar la URL de emparejamiento completa (`https://host/pair#token=…`, la URL de app.t3.codes con `?host=` o `t3code://pair?pairingUrl=…`).
-2. Antes de gastar el código, la app consulta `/.well-known/t3/environment` y rechaza el servidor si el protocolo de orquestación no es 2.
-3. Si el servidor anuncia renovación de tokens, la sesión queda ligada a una clave DPoP guardada en el Keystore del reloj y se renueva sola hasta 30 días de inactividad. Si no, se usa un token bearer de 30 días y al expirar se pide emparejar de nuevo.
-4. La sesión pide solo `orchestration:read` y `orchestration:operate` y aparece en Sharing & access como "Wear Code".
-5. Un token emparejado por HTTPS nunca se envía a una dirección HTTP.
+1. The user enters the server address (`host`, `host:port` or full URL) and the 12-character code. They can also paste or dictate the full pairing URL (`https://host/pair#token=…`, the app.t3.codes URL with `?host=`, or `t3code://pair?pairingUrl=…`).
+2. Before spending the code, the app queries `/.well-known/t3/environment` and rejects the server if the orchestration protocol is not 2.
+3. If the server advertises token renewal, the session is bound to a DPoP key stored in the watch's Keystore and renews itself for up to 30 days of inactivity. Otherwise a 30-day bearer token is used, and when it expires the user is asked to pair again.
+4. The session requests only `orchestration:read` and `orchestration:operate` and appears in Sharing & access as "Wear Code".
+5. A token paired over HTTPS is never sent to an HTTP address.
 
-Aceptación: con un código válido el entorno aparece en la lista en menos de 10 s; con un código caducado, usado o mal escrito se muestra un error que dice cuál de los tres casos es; con un servidor de otro protocolo se muestra "El servidor necesita otra versión de la app" sin consumir el código.
+Acceptance: with a valid code the environment appears in the list in under 10 s; with an expired, used or mistyped code an error is shown that says which of the three cases it is; with a server on another protocol "The server needs another version of this app" is shown without consuming the code.
 
-### F2 Lista
+### F2 List
 
-1. Se muestran los hilos activos visibles de cada entorno (sin subagentes, chats laterales ni pasos de workflow), ordenados por prioridad de estado y luego por actividad reciente.
-2. Prioridad de estado, igual que la app móvil: aprobación > pregunta > solicitud de invitado > esperando otro hilo > trabajando > esperando al usuario > límite de uso / error > listo.
-3. Los hilos pospuestos se ocultan mientras el posponer siga vigente, salvo que "levanten la mano" (aprobación, pregunta nueva, mensaje de invitado o fallo reciente), igual que en el teléfono.
-4. La lista se actualiza en vivo mientras la app está abierta.
+1. Each environment's visible active threads are shown (no subagents, side chats or workflow steps), sorted by status priority and then by recent activity.
+2. Status priority, same as the mobile app: approval > question > guest request > waiting on another thread > working > waiting for the user > usage limit / error > ready.
+3. Snoozed threads are hidden while the snooze is in effect, unless they "raise their hand" (approval, new question, guest message or recent failure), same as on the phone.
+4. The list updates live while the app is open.
 
-Aceptación: un hilo que pasa a pedir aprobación en el servidor aparece arriba con la etiqueta de aprobación en menos de 3 s con la app abierta.
+Acceptance: a thread that starts requesting approval on the server appears at the top with the approval label in under 3 s with the app open.
 
-### F3 Detalle
+### F3 Detail
 
-Título, proyecto, estado, último mensaje del agente sin markdown (máximo ~600 caracteres con "Ver en el teléfono" si se corta), la solicitud pendiente con su contenido y las acciones disponibles según el estado.
+Title, project, status, the agent's last message without markdown (at most ~600 characters, with "View on phone" if it is cut), the pending request with its content, and the actions available for the status.
 
-### F4 Aprobaciones
+### F4 Approvals
 
-1. Se muestran el prompt o la razón de la solicitud y las opciones que el servidor lista para esa solicitud (por ejemplo aceptar, aceptar en esta sesión, rechazar).
-2. Una pulsación envía la decisión. Sin confirmación adicional.
-3. Si la solicitud ya se resolvió en otro dispositivo, se muestra "Ya resuelta" y desaparece.
-4. Las solicitudes de un subagente se muestran y se responden desde el hilo padre.
+1. The request's prompt or reason is shown, along with the options the server lists for that request (for example accept, accept for this session, reject).
+2. One tap sends the decision. No additional confirmation.
+3. If the request was already resolved on another device, "Already resolved" is shown and it disappears.
+4. A subagent's requests are shown and answered from the parent thread.
 
-Aceptación: aprobar desde el reloj hace avanzar al agente; en el teléfono la tarjeta de aprobación desaparece.
+Acceptance: approving from the watch makes the agent proceed; on the phone the approval card disappears.
 
-### F5 Preguntas
+### F5 Questions
 
-Para cada pregunta se muestran sus opciones; si admite respuesta libre, también voz o teclado. Si hay varias preguntas se responden en secuencia y se envían juntas. Se puede descartar la pregunta.
+For each question its options are shown; if it accepts a free-form answer, voice or keyboard too. If there are several questions they are answered in sequence and sent together. The question can be dismissed.
 
-### F6 Mensaje de seguimiento
+### F6 Follow-up message
 
-Voz, teclado o respuestas rápidas. Si el agente está trabajando, el mensaje se entrega con la intención automática del servidor, igual que en el teléfono.
+Voice, keyboard or quick replies. If the agent is working, the message is delivered with the server's automatic intent, same as on the phone.
 
-### F7 Detener
+### F7 Stop
 
-Un botón "Detener" visible solo mientras el hilo trabaja.
+A "Stop" button visible only while the thread is working.
 
-### F8 y F9 Posponer y archivar
+### F8 and F9 Snooze and archive
 
-1. Presets de posponer: los de los ajustes del servidor (por defecto 1 hora, 3 horas, hoy a las 18:00, mañana a las 9:00 y el lunes a las 9:00), calculados con la hora local del reloj. No se ofrece cuando el servidor no lo permite (aprobación, mensaje de invitado o turno en cola pendientes).
-2. Tras posponer o archivar se muestra "Deshacer" durante 5 s.
-3. Fuera de esa ventana se deshace desde el teléfono o la computadora; el reloj no lista hilos archivados ni pospuestos.
+1. Snooze presets: those from the server settings (by default 1 hour, 3 hours, today at 18:00, tomorrow at 9:00 and Monday at 9:00), computed with the watch's local time. Not offered when the server does not allow it (pending approval, guest message or queued turn).
+2. After snoozing or archiving, "Undo" is shown for 5 s.
+3. Outside that window it is undone from the phone or computer; the watch does not list archived or snoozed threads.
 
-### F10 Nueva tarea por voz
+### F10 New task by voice
 
-1. El usuario elige entorno (si hay más de uno) y un proyecto de la lista de recientes.
-2. Dicta o escribe la tarea y ve el texto antes de enviarlo.
-3. La tarea se crea con el modelo por defecto del proyecto (o el de ajustes), el modo de ejecución por defecto y el modo de espacio de trabajo por defecto del proyecto.
-4. Al crearla, la app abre el detalle del hilo nuevo.
+1. The user picks an environment (if there is more than one) and a project from the recent list.
+2. They dictate or type the task and see the text before sending it.
+3. The task is created with the project's default model (or the one from settings), the default runtime mode and the project's default workspace mode.
+4. Once created, the app opens the new thread's detail.
 
-Aceptación: el hilo aparece en el teléfono y en la web con el título generado por el servidor y el agente empieza a trabajar.
+Acceptance: the thread appears on the phone and on the web with the title generated by the server, and the agent starts working.
 
-### F11 Abrir en el teléfono
+### F11 Open on phone
 
-Abre `https://app.t3.codes/threads/<entorno>/<hilo>` en el teléfono emparejado. Muestra "Abierto en el teléfono" o un error si el teléfono no está conectado.
+Opens `https://app.t3.codes/threads/<environment>/<thread>` on the paired phone. Shows "Opened on the phone" or an error if the phone is not connected.
 
-### F12 Tile y F13 Complication
+### F12 Tile and F13 Complication
 
-1. El Tile muestra los contadores, hasta dos hilos urgentes y la antigüedad de los datos. Tocar un hilo abre su detalle; tocar el resto abre la lista.
-2. La Complication muestra el número de hilos que esperan al usuario y un icono; vacía si es 0.
-3. Ambos se actualizan al instante con la app abierta y en segundo plano cada 30 minutos como mínimo.
+1. The Tile shows the counters, up to two urgent threads and the age of the data. Tapping a thread opens its detail; tapping anywhere else opens the list.
+2. The Complication shows the number of threads waiting for the user and an icon; empty if it is 0.
+3. Both update instantly with the app open, and in the background at least every 30 minutes.
 
-### F14 Estado de conexión
+### F14 Connection status
 
-Cada entorno muestra uno de: en vivo, conectando, sin red, servidor inaccesible, sesión revocada o caducada (con acción "Emparejar de nuevo"), versión incompatible. Fuera de "en vivo" se muestra la antigüedad de los datos.
+Each environment shows one of: live, connecting, no network, server unreachable, session revoked or expired (with a "Pair again" action), incompatible version. Outside "live" the age of the data is shown.
 
-## Criterios de éxito
+## Success criteria
 
-1. Todas las funciones F1–F14 pasan sus pruebas de aceptación en un emulador de Wear OS y en un reloj real.
-2. Desde abrir la app hasta ver la lista en vivo: menos de 3 s con un entorno en la misma red.
-3. Con la app cerrada no queda ningún socket abierto.
-4. Ninguna pantalla depende de datos que no pueda refrescar: siempre se ve si son viejos.
-5. La sesión del reloj se puede revocar desde Sharing & access y el reloj lo refleja al siguiente intento.
+1. All features F1–F14 pass their acceptance tests on a Wear OS emulator and on a real watch.
+2. From opening the app to seeing the live list: under 3 s with an environment on the same network.
+3. With the app closed no socket remains open.
+4. No screen depends on data it cannot refresh: it is always visible whether the data is stale.
+5. The watch's session can be revoked from Sharing & access and the watch reflects it on the next attempt.
 
-## No objetivos
+## Non-goals
 
-Paridad con la app móvil, funcionar sin teléfono ni Wi-Fi con datos móviles como requisito, soportar servidores con un protocolo distinto del 2, y publicar en Play como requisito de esta fase.
+Parity with the mobile app, working without a phone or Wi-Fi on cellular data as a requirement, supporting servers with a protocol other than 2, and publishing on Play as a requirement of this phase.

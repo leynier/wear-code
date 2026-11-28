@@ -1,27 +1,27 @@
-# Wear Code: notas de diseño
+# Wear Code: design notes
 
-Wear Code es un cliente no oficial para Wear OS, en Kotlin con Compose for Wear OS, que se conecta directamente a un servidor de T3 Code sin modificar para ver qué agentes necesitan atención y desbloquearlos desde el reloj.
+Wear Code is an unofficial Wear OS client, written in Kotlin with Compose for Wear OS, that connects directly to an unmodified T3 Code server to see which agents need attention and unblock them from the watch.
 
-## Documentos
+## Documents
 
-1. [01-spec.md](01-spec.md): problema, alcance (F1–F14), comportamiento y criterios de aceptación.
-2. [02-diseno.md](02-diseno.md): arquitectura, autenticación, protocolo, datos, comandos, ciclo de vida, Tile, Complication y pantallas.
-3. [03-tareas.md](03-tareas.md): fases y tareas con su criterio de terminado. Estimación: 7–9 semanas para una persona.
-4. [04-pruebas.md](04-pruebas.md): pruebas por nivel y checklist de aceptación.
-5. [05-decisiones.md](05-decisiones.md): decisiones tomadas, supuestos a validar, decisiones pendientes y riesgos.
+1. [01-spec.md](01-spec.md): problem, scope (F1–F14), behavior and acceptance criteria.
+2. [02-design.md](02-design.md): architecture, authentication, protocol, data, commands, lifecycle, Tile, Complication and screens.
+3. [03-tasks.md](03-tasks.md): phases and tasks with their definition of done. Estimate: 7–9 weeks for one person.
+4. [04-tests.md](04-tests.md): tests by level and acceptance checklist.
+5. [05-decisions.md](05-decisions.md): decisions made, assumptions to validate, pending decisions and risks.
 
-## Lo esencial
+## The essentials
 
-- No se toca nada fuera de la app del reloj: ni la app móvil, ni el servidor, ni los contratos.
-- El reloj se empareja con un código de Sharing & access y usa el mismo protocolo público que los clientes oficiales.
-- Las notificaciones siguen llegando desde el teléfono; el reloj añade lista, aprobaciones, respuestas, detener, posponer, archivar, tarea nueva por voz, abrir en el teléfono, Tile y Complication.
-- Ruta recomendada: el hostname del túnel de T3 Connect del servidor con un código de emparejamiento normal, sin Clerk en el reloj (probado contra un túnel real el 2026-11-27: emparejar, ticket, socket y suscripción funcionan). También URL pública propia y red local; la VPN del teléfono (NetBird o Tailscale) según la fase 0.
-- Los datos del protocolo salen de T3 Code en el commit `f22ff0003be`.
+- Nothing outside the watch app is touched: not the mobile app, not the server, not the contracts.
+- The watch pairs with a code from Sharing & access and uses the same public protocol as the official clients.
+- Notifications still come from the phone; the watch adds the list, approvals, answers, stop, snooze, archive, new task by voice, open on phone, Tile and Complication.
+- Recommended route: the server's T3 Connect tunnel hostname with a normal pairing code, without Clerk on the watch (tested against a real tunnel on 2026-11-27: pairing, ticket, socket and subscription work). Also your own public URL and the local network; the phone's VPN (NetBird or Tailscale) depending on phase 0.
+- Protocol data comes from T3 Code at commit `f22ff0003be`.
 
-## Estado
+## Status
 
-Primera iteración implementada (2026-11-27): todas las funciones F1–F14, 36 pruebas unitarias más 3 que solo corren contra un servidor de desarrollo, integración contra un servidor real de desarrollo, y pruebas en el emulador y en un Pixel Watch 5. Detalle en [05-decisiones.md](05-decisiones.md#resultados-de-la-implementación).
+First iteration implemented (2026-11-27): all features F1–F14, 36 unit tests plus 3 that only run against a development server, integration against a real development server, and testing on the emulator and on a Pixel Watch 5. Details in [05-decisions.md](05-decisions.md#implementation-results).
 
-## Siguiente paso
+## Next step
 
-Emparejar el reloj con el servidor real por el túnel de T3 Connect y usarlo a diario; después, lo pendiente de [03-tareas.md](03-tareas.md#estado-2026-11-27): Complication en una esfera, ruta por NetBird/Bluetooth, tamaño comprimido, batería, accesibilidad y resto de idiomas.
+Pair the watch with the real server through the T3 Connect tunnel and use it daily; then, the pending items in [03-tasks.md](03-tasks.md#status-2026-11-27): Complication on a watch face, NetBird/Bluetooth route, compressed size, battery, accessibility and the remaining languages.
