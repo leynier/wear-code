@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wear Code Dev</string>
+    <string name="tile_label">Agentes (Dev)</string>
+    <string name="complication_label">Agentes en espera (Dev)</string>
+</resources>

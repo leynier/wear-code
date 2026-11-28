@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wear Code</string>
+    <string name="tile_label">Agents</string>
+    <string name="complication_label">Agents waiting</string>
+
+    <!-- Welcome and pairing -->
+    <string name="welcome_title">Connect a server</string>
+    <string name="welcome_body">Create a pairing code in T3 Code under Settings → Sharing &amp; access.</string>
+    <string name="add_server">Add server</string>
+    <string name="server_address">Server address</string>
+    <string name="server_address_hint">Host, URL or pairing link</string>
+    <string name="pairing_code">Pairing code</string>
+    <string name="not_set">Not set</string>
+    <string name="pair">Pair</string>
+    <string name="pairing">Pairing…</string>
+    <string name="paired">Paired</string>
+    <string name="pair_error_missing_code">Enter the pairing code.</string>
+    <string name="pair_error_address">That address is not valid.</string>
+    <string name="pair_error_code">The code expired, was already used or is wrong. Create a new one.</string>
+    <string name="pair_error_scope">That pairing link does not allow reading and operating threads.</string>
+    <string name="pair_error_incompatible">The server needs another version of this app.</string>
+    <string name="pair_error_network">Could not reach the server.</string>
+    <string name="pair_error_approval">Approve this device on the host first.</string>
+    <string name="pair_error_wrong_environment">That address belongs to a different server.</string>
+    <string name="pair_error_other">Pairing failed: %1$s</string>
+
+    <!-- Home -->
+    <string name="new_task">New thread</string>
+    <string name="servers">Servers</string>
+    <string name="no_threads">Nothing needs you right now.</string>
+    <string name="waiting_for_data">Loading threads…</string>
+
+    <!-- Connection -->
+    <string name="conn_live">Live</string>
+    <string name="conn_connecting">Connecting…</string>
+    <string name="conn_offline">Offline</string>
+    <string name="conn_auth">Session expired</string>
+    <string name="conn_incompatible">Incompatible version</string>
+    <string name="conn_stopped">Paused</string>
+    <string name="data_age">Data from %1$s</string>
+    <string name="retry">Retry</string>
+    <string name="pair_again">Pair again</string>
+    <string name="remove_server">Remove</string>
+    <string name="remove_server_note">This removes the server from the watch. To revoke the watch\'s session, use Sharing &amp; access in T3 Code.</string>
+
+    <!-- Status -->
+    <string name="status_approval">Needs approval</string>
+    <string name="status_input">Has a question</string>
+    <string name="status_guest">Guest message</string>
+    <string name="status_blocked">Waiting on another thread</string>
+    <string name="status_working">Working</string>
+    <string name="status_waiting">Waiting for you</string>
+    <string name="status_limited">Usage limit</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_ready">Done</string>
+
+    <!-- Detail -->
+    <string name="see_on_phone">See the rest on the phone</string>
+    <string name="reply">Reply</string>
+    <string name="stop">Stop</string>
+    <string name="snooze">Snooze</string>
+    <string name="archive">Archive</string>
+    <string name="open_on_phone">Open on phone</string>
+    <string name="opened_on_phone">Opened on the phone</string>
+    <string name="phone_unavailable">The phone is not reachable.</string>
+    <string name="loading_request">Loading request…</string>
+    <string name="request_other">This request can only be answered on the phone.</string>
+    <string name="subagent_request">From a subagent</string>
+
+    <!-- Approvals -->
+    <string name="approval_title">Approval</string>
+    <string name="approval_command">Run a command</string>
+    <string name="approval_file_read">Read a file</string>
+    <string name="approval_file_change">Change files</string>
+    <string name="approval_mcp">Tool request</string>
+    <string name="approval_permission">Permission</string>
+    <string name="decision_accept">Allow once</string>
+    <string name="decision_accept_session">Allow session</string>
+    <string name="decision_accept_always">Always allow</string>
+    <string name="decision_decline">Decline</string>
+    <string name="decision_cancel">Cancel</string>
+    <string name="already_resolved">Already resolved</string>
+
+    <!-- Questions -->
+    <string name="question_title">Question %1$d of %2$d</string>
+    <string name="answer_by_voice">Answer by voice or keyboard</string>
+    <string name="next">Next</string>
+    <string name="send">Send</string>
+    <string name="dismiss_question">Dismiss question</string>
+
+    <!-- Messages -->
+    <string name="dictate">Dictate or type</string>
+    <string name="quick_continue">Continue</string>
+    <string name="quick_yes">Yes</string>
+    <string name="quick_stop">Stop and wait for me</string>
+
+    <!-- Results -->
+    <string name="sending">Sending…</string>
+    <string name="sent">Sent</string>
+    <string name="action_failed">Could not send: %1$s</string>
+    <string name="not_connected">Not connected to this server.</string>
+    <string name="snoozed_until">Snoozed until %1$s</string>
+    <string name="archived">Archived</string>
+    <string name="undo">Undo</string>
+
+    <!-- Snooze -->
+    <string name="snooze_minutes">%1$d min</string>
+    <string name="snooze_hours">%1$d h</string>
+
+    <!-- New thread -->
+    <string name="choose_server">Machine</string>
+    <string name="choose_project">Project</string>
+    <string name="no_projects">No projects on this server.</string>
+    <string name="task_text">Message</string>
+    <string name="task_model">Model: %1$s</string>
+    <string name="task_mode">Mode: %1$s</string>
+    <string name="task_workspace_root">Project folder</string>
+    <string name="task_workspace_worktree">New worktree</string>
+    <string name="launch">Start</string>
+    <string name="no_model">No model is ready on this server. Start a thread on the phone once.</string>
+    <string name="mode_approval_required">Ask first</string>
+    <string name="mode_auto_accept_edits">Accept edits</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_full_access">Full access</string>
+
+    <!-- Tile and complication -->
+    <string name="tile_waiting">waiting</string>
+    <string name="tile_working">working</string>
+    <string name="tile_no_data">Open the app to connect</string>
+    <string name="tile_updated" translatable="false">%1$s</string>
+    <string name="just_now">Just now</string>
+    <string name="pair_from_phone">Easier: open Wear Code on your phone and scan the pairing QR.</string>
+    <string name="settings">Settings</string>
+    <string name="section_needs">Needs you</string>
+    <string name="section_working">Working</string>
+    <string name="section_recent">Recent</string>
+    <string name="pair_title_watch">Pair another server</string>
+    <string name="section_pinned">Pinned</string>
+    <string name="section_done">Active</string>
+    <string name="section_snoozed">Snoozed</string>
+    <string name="section_settled">Settled</string>
+    <string name="show_more">Show %1$d more</string>
+    <string name="latest_messages">Latest</string>
+    <string name="actions">Actions</string>
+    <string name="you">You</string>
+    <string name="agent">Agent</string>
+    <string name="no_messages">No messages yet.</string>
+    <string name="unsnooze">Wake now</string>
+    <string name="settle">Settle</string>
+    <string name="unsettle">Move back to active</string>
+    <string name="settled_done">Settled</string>
+    <string name="tool_calls_running">running</string>
+    <string name="display">Display</string>
+    <string name="tool_calls_setting">Tool calls in chat</string>
+    <string name="tool_calls_hide_all">Hide all (grouped)</string>
+    <string name="tool_calls_show_all">Show all</string>
+    <plurals name="tool_calls">
+        <item quantity="one">%1$d tool call</item>
+        <item quantity="other">%1$d tool calls</item>
+    </plurals>
+    <plurals name="tool_calls_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <string name="thread_actions">Thread actions</string>
+    <string name="mark_done">Mark as done</string>
+    <string name="moved_to_done">Moved to Done</string>
+    <string name="no_project">No project</string>
+    <string name="no_project_hint">Not tied to a repository</string>
+    <string name="search_projects">Search projects</string>
+    <string name="change_filter">Tap to change</string>
+    <string name="clear_filter">Clear filter</string>
+    <string name="no_matching_projects">No project matches.</string>
+    <string name="continue_run">Continue</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="rename">Rename</string>
+    <string name="regenerate_title">Regenerate title</string>
+    <string name="delete">Delete</string>
+    <string name="confirm_archive">Archive this thread?</string>
+    <string name="confirm_delete">Delete this thread for good?</string>
+    <string name="cancel">Cancel</string>
+    <string name="renamed">Renamed</string>
+    <string name="title_regenerating">Regenerating title…</string>
+    <string name="deleted">Deleted</string>
+    <string name="menu_pin">Pin thread</string>
+    <string name="menu_unpin">Unpin thread</string>
+    <string name="menu_settle">Settle thread</string>
+    <string name="menu_unsettle">Un-settle thread</string>
+    <string name="menu_snooze">Snooze</string>
+    <string name="menu_wake">Wake thread</string>
+    <string name="menu_rename">Rename thread</string>
+    <string name="menu_regenerate">Regenerate title</string>
+    <string name="menu_regenerating">Regenerating…</string>
+    <string name="menu_archive">Archive thread</string>
+    <string name="menu_delete">Delete</string>
+    <string name="route_local">Local network</string>
+    <string name="load_older">Load earlier</string>
+    <string name="loading_older">Loading…</string>
+    <string name="jump_to_latest">Jump to latest</string>
+    <string name="model">Model</string>
+    <string name="access">Access</string>
+    <string name="done">Done</string>
+    <string name="choose_model">Choose model</string>
+    <string name="no_models">No ready providers on this server.</string>
+    <string name="provider_locked">This thread can\'t move to another provider right now, so only its provider\'s models are listed.</string>
+    <string name="record_audio">Record audio</string>
+    <string name="stop_recording">Stop and transcribe</string>
+    <string name="transcribing">Transcribing…</string>
+    <string name="cleaning_up">Cleaning up the text…</string>
+    <string name="voice_unavailable">This server has no voice transcription. In T3 Code, add an OpenAI key or download a local model under Settings → Voice.</string>
+    <string name="mic_denied">Allow the microphone to record.</string>
+    <string name="record_again">Record again</string>
+    <string name="use_text">Use this text</string>
+    <string name="voice_failed">Couldn\'t transcribe: %1$s</string>
+    <string name="voice_empty">Nothing was heard.</string>
+    <string name="voice_reply">Voice reply</string>
+    <string name="tile_needs_label">Needs you</string>
+    <string name="tile_actions_label">Quick actions</string>
+    <string name="complication_working_label">Agents working</string>
+    <string name="complication_top_label">Most urgent thread</string>
+    <string name="complication_new_short">New</string>
+    <string name="message_text_size">Text size</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="follow_up_label">While it works</string>
+    <string name="follow_up_queue">Queue</string>
+    <string name="follow_up_steer">Steer</string>
+    <string name="follow_up_restart">Restart</string>
+    <string name="subagents">Subagents</string>
+    <string name="no_subagents">No subagents.</string>
+    <string name="subagent_stopped">Stopped</string>
+    <string name="snooze_custom">Pick date and time</string>
+    <string name="open_link">Open link</string>
+    <string name="no_watch_browser">No browser on the watch. Install one from Play Store to open links here.</string>
+    <plurals name="subagents_count">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagents</item>
+    </plurals>
+    <plurals name="subagents_active">
+        <item quantity="one">%1$d active</item>
+        <item quantity="other">%1$d active</item>
+    </plurals>
+    <string name="on_machine">on %1$s</string>
+    <string name="pair_more_machines">Pair more machines with the watch (Wear Code on the phone) to run threads on them.</string>
+    <string name="open_in_browser">Open in %1$s</string>
+</resources>

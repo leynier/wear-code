@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A watch bezel with its crown around "</>": agents' code, on the wrist. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFB74D" android:strokeWidth="4.5" android:pathData="M54,30a24,24 0 1,1 0,48a24,24 0 1,1 0,-48z" />
+    <path android:fillColor="#FFFFB74D" android:pathData="M79.5,50h4a1.5,1.5 0 0,1 1.5,1.5v5a1.5,1.5 0 0,1 -1.5,1.5h-4z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M46,46l-8,8l8,8M62,46l8,8l-8,8" />
+    <path android:strokeColor="#FFD0BCFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:pathData="M57,43l-6,22" />
+</vector>

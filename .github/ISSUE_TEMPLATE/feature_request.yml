@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest something the watch should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What do you want to do from the wrist that you cannot do today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: How could it work on a small round screen? Does the T3 Code phone or desktop app already do it?

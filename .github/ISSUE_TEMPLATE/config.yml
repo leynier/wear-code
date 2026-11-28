@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: T3 Code issues
+    url: https://github.com/pingdotgg/t3code/issues
+    about: Problems with the T3 Code server, desktop, web or mobile apps belong there.
+  - name: Security report
+    url: https://github.com/leynier/wear-code/security/advisories/new
+    about: Please report vulnerabilities privately.
