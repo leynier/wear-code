@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- A failed read of the saved servers no longer erases the other paired servers.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
